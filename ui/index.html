@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN" data-preset="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ACC MoTeC 助手</title>
+  <link rel="stylesheet" href="style.css?v=0.2.1">
+  <link rel="stylesheet" href="appearance.css?v=0.2.1">
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-canvas"></div>
+    <div class="bg-media"></div>
+    <div class="bg-scrim"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28">
+            <rect x="1" y="1" width="30" height="30" rx="9" fill="#11131a" stroke="rgba(255,255,255,.16)"/>
+            <polyline points="6,21 10,13 14,18 18,9 22,16 26,12" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="6" y1="25" x2="26" y2="25" stroke="#34D399" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>ACC MoTeC 助手</strong>
+          <span id="brand-version">v0.2.1</span>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-appearance" class="btn ghost" type="button" title="外观设置">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.6 0 2.2-.9 2.2-1.9 0-1.4-1.2-1.8-1.2-3 0-1 .8-1.8 1.9-1.8h1.6A4.5 4.5 0 0 0 21 9.8C21 6 17 3 12 3Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="7.6" cy="10.2" r="1.1" fill="currentColor"/><circle cx="10.4" cy="7.2" r="1.1" fill="currentColor"/><circle cx="14.4" cy="7.4" r="1.1" fill="currentColor"/></svg>
+          外观
+        </button>
+        <button id="btn-folder" class="btn ghost" type="button">选择文件夹</button>
+        <button id="btn-refresh" class="btn ghost icon-only" type="button" title="刷新列表">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <div class="sidebar-title">会话 <span class="pill" id="session-count">0</span></div>
+          <div class="track-picker">
+            <button id="track-select" class="track-select" type="button"
+                    aria-haspopup="listbox" aria-expanded="false">
+              <span class="track-kicker">赛道</span>
+              <span id="track-current" class="track-current">—</span>
+              <svg class="track-chevron" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div id="track-menu" class="track-menu hidden" role="listbox" aria-label="选择赛道"></div>
+          </div>
+          <div class="search">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="search" type="search" placeholder="搜索车手 / 车型 / 日期 / 文件" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="filter-block">
+            <div class="filter-head">
+              <span>车型</span>
+              <button class="chip-clear" id="car-filter-clear" type="button">全部</button>
+            </div>
+            <div id="car-filter" class="chip-row" role="group" aria-label="车型筛选"></div>
+            <div class="filter-head">
+              <span>车手</span>
+              <button class="chip-clear" id="driver-filter-clear" type="button">全部</button>
+            </div>
+            <div id="driver-filter" class="chip-row" role="group" aria-label="车手筛选"></div>
+            <label class="dup-toggle">
+              <input id="show-dups" type="checkbox">
+              <span>显示重复文件（<b id="dup-count">0</b>）</span>
+            </label>
+          </div>
+          <div class="dir-chip" id="dir-chip" title="">—</div>
+        </div>
+        <div class="session-list" id="session-list" role="listbox" aria-label="会话列表" aria-multiselectable="true"></div>
+        <div id="selected-panel" class="selected-panel hidden">
+          <div class="selected-head">
+            <span>已选 <b id="selected-count">0</b></span>
+            <button id="selected-clear" class="chip-clear" type="button">清空</button>
+          </div>
+          <div id="selected-list" class="selected-list"></div>
+          <div class="bulk-driver">
+            <input id="bulk-driver-input" list="driver-names" placeholder="批量设置车手…" autocomplete="off">
+            <datalist id="driver-names"></datalist>
+            <button id="bulk-driver-apply" class="btn small" type="button">应用</button>
+            <button id="bulk-driver-clear" class="btn small ghost" type="button">清除</button>
+          </div>
+        </div>
+        <div class="sidebar-foot">
+          <button id="btn-analyze" class="btn primary wide" type="button" disabled>分析所选 <span id="sel-count" class="sel-badge">0</span></button>
+          <div class="foot-meta"><span id="foot-version">v0.2.1</span> · GuiBuGui4545</div>
+        </div>
+      </aside>
+
+      <main class="main" id="main">
+        <section id="empty-state" class="empty">
+          <div class="empty-art" aria-hidden="true">
+            <svg viewBox="0 0 220 120" width="220" height="120">
+              <defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA" stop-opacity=".9"/><stop offset="1" stop-color="#34D399" stop-opacity=".55"/></linearGradient></defs>
+              <polyline points="10,92 38,58 62,80 92,30 122,64 152,22 182,52 210,38" fill="none" stroke="url(#eg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="10" y1="104" x2="210" y2="104" stroke="rgba(255,255,255,.14)" stroke-width="1"/>
+            </svg>
+          </div>
+          <h1>把 3 个最快圈画出来</h1>
+          <p>默认读取 ACC 的 MoTeC 目录；也可以选一个文件夹。<br>选一场（或几场同赛道）后点「分析所选」。</p>
+          <button class="btn primary" id="btn-empty-folder" type="button">选择 .ld 所在文件夹</button>
+          <div class="empty-hint" id="empty-hint"></div>
+        </section>
+
+        <section id="result" class="result hidden" aria-live="polite">
+          <header class="result-head">
+            <div class="result-headline">
+              <div class="result-title" id="result-title">—</div>
+              <div class="result-sub" id="result-sub"></div>
+            </div>
+            <div class="lap-chips" id="lap-chips"></div>
+            <div class="result-actions">
+              <button id="btn-export-all" class="btn primary" type="button">导出全部</button>
+              <button id="btn-export-overlay" class="btn ghost" type="button">只导出叠加</button>
+              <button id="btn-open-export" class="btn ghost icon-only" type="button" title="打开导出文件夹">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H10l2 2h7.5A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-10Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <div id="warnings" class="warnings"></div>
+
+          <section class="section">
+            <div class="section-head">
+              <h2>单圈明细</h2>
+              <span>3 圈 × 速度 / 油门 / 刹车 = 9 图</span>
+            </div>
+            <div class="chart-grid" id="chart-grid"></div>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <h2>三圈叠加</h2>
+              <span id="axis-note"></span>
+            </div>
+            <div class="overlay-card">
+              <div class="chart-body overlay-body" id="overlay-body"></div>
+            </div>
+          </section>
+
+          <footer class="result-foot" id="result-foot"></footer>
+        </section>
+
+        <div id="loading" class="loading hidden" role="status" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <div class="loading-text" id="loading-text">正在分析…</div>
+          <div class="loading-bar"><span></span></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="drawer-scrim" class="drawer-scrim hidden"></div>
+  <aside id="appearance-drawer" class="drawer hidden" aria-label="外观设置" aria-hidden="true">
+    <header class="drawer-head">
+      <div>
+        <h2>外观</h2>
+      </div>
+      <button id="btn-close-appearance" class="btn ghost icon-only" type="button" title="关闭">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="drawer-body" id="appearance-body"></div>
+  </aside>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="图表大图">
+    <div class="modal-card">
+      <header class="modal-head">
+        <div class="modal-title" id="modal-title">图表</div>
+        <div class="modal-tools">
+          <button id="zoom-out" class="zoom-btn" type="button" title="缩小" aria-label="缩小" disabled>−</button>
+          <span id="zoom-level" class="zoom-level" title="相对适应窗口的缩放比例">—</span>
+          <button id="zoom-in" class="zoom-btn" type="button" title="放大" aria-label="放大" disabled>+</button>
+          <button id="zoom-fit" class="btn small ghost zoom-fit" type="button" title="适应窗口（100%）" disabled>适应</button>
+          <span class="zoom-sep" aria-hidden="true"></span>
+          <button id="modal-close" class="btn ghost icon-only" type="button" title="关闭">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="modal-body" id="modal-body">
+        <div id="chart-viewer" class="chart-viewer hidden" aria-label="可缩放图表">
+          <div id="chart-stage" class="chart-stage"></div>
+        </div>
+        <div id="chart-hint" class="chart-hint hidden">滚轮缩放 · 左键拖动 · 「适应」看全图</div>
+        <div id="modal-loading" class="modal-loading hidden">
+          <div class="spinner" aria-hidden="true"></div>
+          <div>正在渲染展开图…</div>
+        </div>
+        <div id="modal-error" class="modal-error hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="info-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="文件信息">
+    <div class="modal-card info-card">
+      <header class="modal-head">
+        <div class="modal-title">文件信息</div>
+        <button id="info-close" class="btn ghost icon-only" type="button" title="关闭">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="info-body">
+        <div class="info-name" id="info-name">—</div>
+        <div class="info-grid">
+          <label for="info-track">赛道</label>
+          <select id="info-track"></select>
+          <label for="info-car">车型</label>
+          <select id="info-car"></select>
+          <label for="info-driver">车手</label>
+          <input id="info-driver" list="driver-names" placeholder="例如 Driver" autocomplete="off" maxlength="24">
+        </div>
+        <p class="info-hint" id="info-hint"></p>
+      </div>
+      <footer class="info-foot">
+        <button id="info-clear-override" class="btn ghost" type="button">清除手动指定</button>
+        <button id="info-save" class="btn primary" type="button">保存</button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script type="module" src="app.js?v=0.2.1"></script>
+</body>
+</html>

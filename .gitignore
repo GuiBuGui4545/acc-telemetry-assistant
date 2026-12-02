@@ -1,0 +1,23 @@
+# 数据与产物（仓库不附带任何样本 / 运行痕迹）
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 构建产物
+build/out/
+build/_tmp*/
+build/_selftest.json
+build/_dev_shot.py
+build/logs/
+*.log
+
+# 本地运行数据
+library.json
+settings.json
+*.ld
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+desktop.ini
